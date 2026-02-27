@@ -1,0 +1,52 @@
+name: 🎬 Content Curator — Daily
+
+on:
+  schedule:
+    - cron: '0 0 * * *'   # 00:00 UTC = 21:00 BRT (UTC-3)
+  workflow_dispatch:       # trigger manual
+
+jobs:
+  curator:
+    name: Curar conteúdo de auto-desenvolvimento
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Executar Content Curator
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          CURATOR_MAX_PER_PLATFORM: '50'
+          CURATOR_DB_PATH: './data/curator.db'
+        run: node src/content-curator/index.js
+
+      - name: Salvar DB (commit automático)
+        uses: EndBug/add-and-commit@v9
+        with:
+          add: 'data/curator.db'
+          message: 'chore(curator): daily run ${{ github.run_id }}'
+          default_author: github_actions
+          push: true
+        continue-on-error: true
+
+      - name: Persist SQLite DB como artefato
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: curator-db-${{ github.run_id }}
+          path: data/curator.db
+          retention-days: 90

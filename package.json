@@ -1,0 +1,19 @@
+{
+  "name": "youtube-api-curator",
+  "version": "1.0.0",
+  "description": "Content Curator — curadoria diária de vídeos de auto-desenvolvimento (YouTube, TikTok, Instagram) para Discord",
+  "main": "src/content-curator/index.js",
+  "scripts": {
+    "start": "node src/content-curator/index.js",
+    "curator": "node src/content-curator/index.js"
+  },
+  "dependencies": {
+    "apify-client": "^2.9.0",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1",
+    "sql.js": "^1.14.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
